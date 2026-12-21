@@ -1,1 +1,379 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><title>songslides</title></head><body><h1>songslides</h1><p>songslides is a personal tool that turns song lists posted in a church WhatsApp group into Google Slides presentations for the volunteer sound room team.</p><h2 id="privacy">Privacy policy</h2><p>songslides uses Google sign-in only to create and edit Google Slides presentations in the owner's own Google account. It does not sell, share or give your data to anyone else, and it does not use Google data for advertising. Contact: adeniui98@gmail.com</p></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>songslides: WhatsApp song lists to Google Slides</title>
+<meta name="description" content="songslides turns song lists posted in a church WhatsApp group into one-slide-per-song Google Slides decks, with a verification report. Runs unattended on Azure.">
+<meta property="og:title" content="songslides">
+<meta property="og:description" content="WhatsApp song lists in, verified Google Slides decks out. Runs 24/7 on Azure.">
+<meta property="og:image" content="https://lelouchvibritanniazero.github.io/images/deck.png">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231c1a17'/><rect x='7' y='9' width='18' height='12' rx='2' fill='none' stroke='%23e8a33d' stroke-width='2.4'/><path d='M16 21v4M11 25h10' stroke='%23e8a33d' stroke-width='2.4' stroke-linecap='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #faf7f2;
+    --paper-2: #f2ede4;
+    --ink: #1c1a17;
+    --ink-2: #4a453e;
+    --ink-3: #6f685e;
+    --line: #e3dccf;
+    --accent: #a8650f;
+    --accent-soft: #f6e7cf;
+    --ok: #2f7d4f;
+    --radius: 14px;
+    --max: 1120px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 17px/1.65 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  img { max-width: 100%; height: auto; display: block; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 28px; }
+  [id] { scroll-margin-top: 80px; }
+
+  nav {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(250, 247, 242, .86);
+    backdrop-filter: saturate(1.4) blur(10px);
+    border-bottom: 1px solid transparent;
+    transition: border-color .2s;
+  }
+  nav.scrolled { border-bottom-color: var(--line); }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; text-decoration: none; letter-spacing: -.01em; }
+  .brand svg { width: 26px; height: 26px; }
+  .nav-links { display: flex; gap: 28px; align-items: center; font-size: 15px; }
+  .nav-links a { text-decoration: none; color: var(--ink-2); }
+  .nav-links a:hover { color: var(--ink); }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 12px 20px; border-radius: 999px;
+    font-weight: 500; font-size: 15px; text-decoration: none;
+    border: 1px solid var(--ink); transition: transform .15s, background .15s, color .15s;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-primary { background: var(--ink); color: var(--paper); }
+  .btn-primary:hover { background: #000; }
+  .btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+  .btn-ghost:hover { border-color: var(--ink); }
+  .btn svg { width: 18px; height: 18px; }
+  .nav-links .btn { padding: 8px 16px; color: var(--paper); }
+
+  .hero { padding: 88px 0 0; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font: 500 13px/1 "JetBrains Mono", monospace; letter-spacing: .04em; text-transform: uppercase;
+    color: var(--ink-2); background: var(--paper-2); border: 1px solid var(--line);
+    padding: 8px 12px; border-radius: 999px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 4px rgba(47,125,79,.15); }
+  h1, h2, h3 { font-family: Fraunces, Georgia, serif; font-weight: 600; letter-spacing: -.02em; line-height: 1.1; margin: 0; }
+  h1 { font-size: clamp(40px, 6vw, 68px); margin: 22px 0 20px; max-width: 15ch; }
+  h1 em { font-style: italic; color: var(--accent); font-weight: 500; }
+  .lede { font-size: 20px; color: var(--ink-2); max-width: 60ch; margin: 0 0 32px; }
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  .flow { margin-top: 64px; display: grid; grid-template-columns: 1fr auto 1.7fr; gap: 28px; align-items: center; }
+  .chat {
+    background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 18px; box-shadow: 0 18px 40px -24px rgba(28,26,23,.25);
+  }
+  .chat-head { display: flex; align-items: center; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--line); margin-bottom: 14px; font-size: 14px; font-weight: 600; }
+  .chat-head .av { width: 30px; height: 30px; border-radius: 50%; background: #dcf2e3; color: var(--ok); display: grid; place-items: center; }
+  .chat-head .av svg { width: 16px; height: 16px; }
+  .chat-head small { display: block; font-weight: 400; color: var(--ink-3); font-size: 12px; }
+  .bubble {
+    background: #e7f6ea; border-radius: 4px 12px 12px 12px; padding: 12px 14px;
+    font-size: 14px; line-height: 1.55; color: #1f2a22; white-space: pre-line;
+  }
+  .bubble b { font-weight: 600; }
+  .bubble time { display: block; text-align: right; font-size: 11px; color: #5f7466; margin-top: 4px; }
+  .arrow { color: var(--accent); }
+  .arrow svg { width: 48px; height: 48px; }
+  .deck { margin: 0; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); box-shadow: 0 30px 60px -30px rgba(28,26,23,.45); background: #fff; }
+  .deck-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-2); }
+  .deck-bar code { font: 500 12px "JetBrains Mono", monospace; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pill { flex: none; font: 500 11px/1 "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: .05em; padding: 5px 8px; border-radius: 6px; background: #e3f1e8; color: var(--ok); }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-top: 80px; }
+  .stat { padding: 28px 24px; }
+  .stat + .stat { border-left: 1px solid var(--line); }
+  .stat strong { display: block; font: 600 34px/1 Fraunces, Georgia, serif; letter-spacing: -.02em; margin-bottom: 8px; }
+  .stat span { font-size: 14px; color: var(--ink-3); line-height: 1.5; display: block; }
+
+  section { padding: 104px 0 0; }
+  .kicker { font: 500 13px/1 "JetBrains Mono", monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin: 0 0 16px; }
+  h2 { font-size: clamp(30px, 4vw, 44px); max-width: 22ch; margin-bottom: 18px; }
+  .section-lede { color: var(--ink-2); max-width: 62ch; margin: 0 0 48px; font-size: 18px; }
+
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; counter-reset: step; }
+  .step { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 26px 22px; }
+  .step::before { counter-increment: step; content: "0" counter(step); font: 500 13px/1 "JetBrains Mono", monospace; color: var(--accent); display: block; margin-bottom: 18px; }
+  .step h3 { font-size: 21px; margin-bottom: 10px; }
+  .step p { margin: 0; font-size: 15px; color: var(--ink-2); line-height: 1.6; }
+
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+  .principles { border-top: 1px solid var(--line); }
+  .principle { padding: 24px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 36px 1fr; gap: 14px; }
+  .principle .ic { width: 36px; height: 36px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
+  .principle .ic svg { width: 19px; height: 19px; }
+  .principle h3 { font: 600 17px/1.3 Inter, sans-serif; letter-spacing: -.01em; margin: 6px 0 6px; }
+  .principle p { margin: 0; color: var(--ink-2); font-size: 15px; }
+  .report-card { margin: 0; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; box-shadow: 0 24px 50px -30px rgba(28,26,23,.35); position: sticky; top: 96px; }
+  .report-card img { border-radius: 8px; border: 1px solid var(--line); }
+  figcaption { font-size: 13px; color: var(--ink-3); margin-top: 12px; padding: 0 4px; }
+
+  .arch { background: var(--ink); color: #ece6db; border-radius: 20px; padding: 56px; }
+  .arch .kicker { color: #e8a33d; }
+  .arch h2 { color: #fff; }
+  .arch .section-lede { color: #b9b1a4; margin-bottom: 40px; }
+  .pipeline { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+  .node { border: 1px solid #3a3630; border-radius: 12px; padding: 18px 16px; background: #24211d; position: relative; }
+  .node small { font: 500 11px/1 "JetBrains Mono", monospace; color: #e8a33d; text-transform: uppercase; letter-spacing: .06em; }
+  .node b { display: block; font-weight: 600; margin: 10px 0 6px; color: #fff; font-size: 15px; }
+  .node span { font-size: 13px; color: #a69e91; line-height: 1.5; display: block; }
+  .node:not(:last-child)::after {
+    content: ""; position: absolute; right: -10px; top: 50%; width: 6px; height: 6px;
+    border-top: 1.5px solid #6b645a; border-right: 1.5px solid #6b645a; transform: translateY(-50%) rotate(45deg);
+  }
+  .stack { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 36px; }
+  .stack span { font: 500 13px/1 "JetBrains Mono", monospace; padding: 9px 12px; border-radius: 8px; background: #2c2924; color: #d8d0c3; border: 1px solid #3a3630; }
+
+  .demo { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; }
+  .demo > *, .split > *, .flow > * { min-width: 0; }
+  .demo > img { border-radius: var(--radius); border: 1px solid var(--line); box-shadow: 0 24px 50px -30px rgba(28,26,23,.35); }
+  pre { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin: 24px 0; font: 14px/1.7 "JetBrains Mono", monospace; overflow-x: auto; color: var(--ink); }
+  pre .c { color: var(--ink-3); }
+  pre .p { color: var(--accent); user-select: none; }
+
+  .privacy { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 48px 56px; }
+  .privacy h2 { font-size: 32px; }
+  .privacy p, .privacy ul { color: var(--ink-2); max-width: 70ch; }
+  .privacy p { margin: 0 0 14px; }
+  .privacy ul { padding-left: 20px; margin: 0 0 18px; }
+  .privacy li { margin-bottom: 8px; }
+  .privacy .updated { font-size: 14px; color: var(--ink-3); }
+
+  footer { padding: 40px 0 48px; margin-top: 104px; border-top: 1px solid var(--line); }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; font-size: 14px; color: var(--ink-3); }
+  footer a { color: var(--ink-2); text-decoration: none; }
+  footer a:hover { color: var(--ink); text-decoration: underline; }
+  .foot-links { display: flex; gap: 22px; flex-wrap: wrap; }
+
+  @media (max-width: 960px) {
+    .flow { grid-template-columns: 1fr; }
+    .arrow { justify-self: center; transform: rotate(90deg); }
+    .steps { grid-template-columns: 1fr 1fr; }
+    .split, .demo { grid-template-columns: 1fr; }
+    .report-card { position: static; max-width: 480px; }
+    .pipeline { grid-template-columns: 1fr 1fr; }
+    .node::after { display: none; }
+    .arch { padding: 40px 28px; }
+  }
+  @media (max-width: 640px) {
+    body { font-size: 16px; }
+    .wrap { padding: 0 20px; }
+    .nav-links a:not(.btn) { display: none; }
+    .hero { padding-top: 56px; }
+    .lede { font-size: 18px; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stat { padding: 22px 16px; }
+    .stat:nth-child(3) { border-left: 0; }
+    .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
+    .steps, .pipeline { grid-template-columns: 1fr; }
+    section { padding-top: 80px; }
+    .privacy { padding: 32px 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="songslides home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1c1a17"/><rect x="7" y="9" width="18" height="12" rx="2" fill="none" stroke="#e8a33d" stroke-width="2.4"/><path d="M16 21v4M11 25h10" stroke="#e8a33d" stroke-width="2.4" stroke-linecap="round"/></svg>
+      songslides
+    </a>
+    <div class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#engineering">Engineering</a>
+      <a href="#privacy">Privacy</a>
+      <a class="btn btn-primary" href="https://github.com/PrettyRoxy/whatsapp-song-presentations">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<main id="top">
+  <header class="hero">
+    <div class="wrap">
+      <span class="eyebrow"><span class="dot"></span>In production · running 24/7 on Azure</span>
+      <h1>From a WhatsApp message to <em>Sunday's slides</em>, automatically.</h1>
+      <p class="lede">songslides watches a church choir's WhatsApp group. When someone posts the song list, it builds a Google Slides deck with one song per slide, fills in missing verses from the church's lyric library, and files it in a dated Drive folder with a report saying what to double-check.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://github.com/PrettyRoxy/whatsapp-song-presentations">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          View the source
+        </a>
+        <a class="btn btn-ghost" href="#how">See how it works</a>
+      </div>
+
+      <div class="flow" role="img" aria-label="A WhatsApp song list becomes a Google Slides deck">
+        <div class="chat">
+          <div class="chat-head"><span class="av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span><div>Choir group<small>Song list posted</small></div></div>
+          <div class="bubble"><b>Sunday 20 December Song List</b>
+1. O Come, All Ye Faithful
+O come, all ye faithful, joyful and triumphant…
+2. Holy, Holy, Holy
+3. Come Thou Fount<time>9:14 PM</time></div>
+        </div>
+        <div class="arrow" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 24h30M28 14l10 10-10 10"/></svg></div>
+        <figure class="deck">
+          <img src="images/deck.png" width="1600" height="900" alt="A generated Google Slides slide showing the full lyrics of O Come, All Ye Faithful, sized to fit the template's text box">
+          <div class="deck-bar"><code>12-20-2026 Sunday Service / Song List</code><span class="pill">Verified</span></div>
+        </figure>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><strong>Minutes</strong><span>from post to finished deck, with no one at a computer</span></div>
+        <div class="stat"><strong>0</strong><span>invented lyrics: every line is checked against a source</span></div>
+        <div class="stat"><strong>131</strong><span>automated tests, run in CI on every push</span></div>
+        <div class="stat"><strong>$0</strong><span>hosting, on an Azure for Students VM</span></div>
+      </div>
+    </div>
+  </header>
+
+  <section id="how">
+    <div class="wrap">
+      <p class="kicker">How it works</p>
+      <h2>A weekly chore, handled without anyone touching a laptop.</h2>
+      <p class="section-lede">Every week someone posted the songs and someone else retyped them into slides. The messages are informal: some songs come with full lyrics, some with only a title, and lists get re-posted with changes. songslides handles all of that.</p>
+      <div class="steps">
+        <div class="step"><h3>Listen</h3><p>A receive-only WhatsApp client watches one group and queues any message that contains “song list” or “praise and worship”.</p></div>
+        <div class="step"><h3>Understand</h3><p>Gemini marks where each song starts and ends. Python then checks every line against the original message and falls back to rules if anything was changed.</p></div>
+        <div class="step"><h3>Complete</h3><p>Songs posted by title or first line are filled in from the church's PowerPoint and ProPresenter library, but only when exactly one song matches.</p></div>
+        <div class="step"><h3>Publish</h3><p>Each song goes on one slide with the font sized to fit, saved to a dated Drive folder, read back to confirm, and paired with a plain-language report.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="engineering">
+    <div class="wrap split">
+      <div>
+        <p class="kicker">Engineering decisions</p>
+        <h2>Built to be trusted on a projector screen.</h2>
+        <p class="section-lede" style="margin-bottom:32px">A wrong lyric in front of a congregation is worse than a missing one, and the people using it aren't developers. Those two facts drove the design.</p>
+        <div class="principles">
+          <div class="principle">
+            <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div>
+            <div><h3>The model organises; it never writes</h3><p>Any line that isn't in the message or a matched library file is rejected. It costs some recall, which is the right trade for lyrics.</p></div>
+          </div>
+          <div class="principle">
+            <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></div>
+            <div><h3>Read-back verification</h3><p>After saving, the slides are fetched back from the Slides API and compared with what was intended, so the report describes what's really in Drive.</p></div>
+          </div>
+          <div class="principle">
+            <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M8 15h3"/></svg></div>
+            <div><h3>Durable, idempotent queue</h3><p>Messages are de-duplicated by ID in SQLite. A job interrupted mid-publish is held for review instead of retried blindly, so nobody gets two decks.</p></div>
+          </div>
+          <div class="principle">
+            <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div>
+            <div><h3>Receive-only by design</h3><p>The WhatsApp side never sends anything, so the worst a bug can do is a missing deck, never a message to the group.</p></div>
+          </div>
+          <div class="principle">
+            <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg></div>
+            <div><h3>Honest reporting</h3><p>Every deck ships with a PDF listing what worked, what needs a human look (by song and slide) and what to do next.</p></div>
+          </div>
+        </div>
+      </div>
+      <figure class="report-card">
+        <img src="images/report.png" width="953" height="1348" loading="lazy" alt="First page of a generated evaluation report: summary, what worked, and what needs attention with next actions">
+        <figcaption>The report saved beside every deck, written for the volunteer running the screens.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="arch">
+        <p class="kicker">Architecture</p>
+        <h2>One small container, running around the clock.</h2>
+        <p class="section-lede">The WhatsApp listener and the Python worker run side by side in a single Docker container on a 1 GB Azure VM. All state lives on a mounted volume, a health check watches both processes, and one script redeploys and waits for the container to report healthy.</p>
+        <div class="pipeline">
+          <div class="node"><small>Intake</small><b>WhatsApp listener</b><span>Node 22, whatsapp-web.js, headless Chromium</span></div>
+          <div class="node"><small>Queue</small><b>SQLite inbox</b><span>De-duplicated, crash-safe handoff</span></div>
+          <div class="node"><small>Parse</small><b>Gemini + checks</b><span>Segmentation, source validation, merging</span></div>
+          <div class="node"><small>Enrich</small><b>Lyric library</b><span>.pptx / .pro import, unique matching</span></div>
+          <div class="node"><small>Publish</small><b>Slides + Drive</b><span>Font fitting, read-back, PDF report</span></div>
+        </div>
+        <div class="stack">
+          <span>Python 3.13</span><span>Node.js 22</span><span>Google Gemini</span><span>Slides API</span><span>Drive API</span><span>SQLite</span><span>Docker</span><span>Azure</span><span>GitHub Actions</span><span>ReportLab</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="demo">
+    <div class="wrap demo">
+      <div>
+        <p class="kicker">Try it</p>
+        <h2>Run the whole pipeline in 30 seconds.</h2>
+        <p class="section-lede" style="margin-bottom:0">No WhatsApp, Google or Gemini account needed. The demo sends public-domain hymns through the production code path with a recorded Gemini reply, and writes a slide preview and the PDF report.</p>
+<pre><span class="p">$ </span>git clone https://github.com/PrettyRoxy/whatsapp-song-presentations
+<span class="p">$ </span>pip install -r requirements.txt
+<span class="p">$ </span>python -m demo
+<span class="c">  3 slides · 2 matched from library · 1 kept as posted</span></pre>
+        <a class="btn btn-primary" href="https://github.com/PrettyRoxy/whatsapp-song-presentations#try-it-in-30-seconds">Read the README</a>
+      </div>
+      <img src="images/demo-preview.png" width="1100" height="720" loading="lazy" alt="Offline demo preview showing each generated slide, its font size and whether it came from the library">
+    </div>
+  </section>
+
+  <section id="privacy">
+    <div class="wrap">
+      <div class="privacy">
+        <p class="kicker">Privacy policy</p>
+        <h2>How songslides uses your data</h2>
+        <p>songslides is a personal tool that turns song lists posted in a church WhatsApp group into Google Slides presentations for the volunteer sound room team.</p>
+        <ul>
+          <li><strong>Google data.</strong> songslides uses Google sign-in only to create and edit Google Slides presentations, and the Drive folders and reports that go with them, in the owner's own Google account. It also reads the owner's lyric library folder to fill in songs.</li>
+          <li><strong>No sharing or selling.</strong> songslides does not sell, share or give your data to anyone else, and it does not use Google data for advertising.</li>
+          <li><strong>Message text.</strong> The text of song-list messages is sent to Google's Gemini API to separate the songs. No other WhatsApp content is stored or sent anywhere.</li>
+          <li><strong>Storage.</strong> Sign-in tokens and processing history are kept on the owner's private server and are never published.</li>
+        </ul>
+        <p>Questions or removal requests: <a href="mailto:adeniui98@gmail.com">adeniui98@gmail.com</a></p>
+        <p class="updated">Last updated December 2026</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>songslides · built by Adeniyi</span>
+    <div class="foot-links">
+      <a href="https://github.com/PrettyRoxy/whatsapp-song-presentations">Source on GitHub</a>
+      <a href="#privacy">Privacy policy</a>
+      <a href="mailto:adeniui98@gmail.com">Contact</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const nav = document.getElementById('nav');
+  const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 8);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+</script>
+</body>
+</html>
