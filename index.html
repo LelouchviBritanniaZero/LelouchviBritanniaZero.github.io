@@ -123,6 +123,20 @@
   .step h3 { font-size: 21px; margin-bottom: 10px; }
   .step p { margin: 0; font-size: 15px; color: var(--ink-2); line-height: 1.6; }
 
+  .memory { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .mcard { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 24px; }
+  .mcard .ic { width: 40px; height: 40px; border-radius: 11px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; margin-bottom: 18px; }
+  .mcard .ic svg { width: 20px; height: 20px; }
+  .mcard h3 { font-size: 22px; margin-bottom: 10px; }
+  .mcard p { margin: 0; font-size: 15px; color: var(--ink-2); }
+  .mcard code { font: 500 13px "JetBrains Mono", monospace; background: var(--paper-2); padding: 1px 5px; border-radius: 4px; }
+  .dedupe { margin-top: 20px; display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 0; background: var(--ink); color: #ece6db; border-radius: var(--radius); overflow: hidden; }
+  .dedupe > div { padding: 28px 26px; }
+  .dedupe > div + div { border-left: 1px solid #3a3630; }
+  .dedupe h3 { font: 600 17px/1.3 Inter, sans-serif; color: #fff; margin-bottom: 8px; letter-spacing: -.01em; }
+  .dedupe p { margin: 0; font-size: 14px; color: #b9b1a4; }
+  .dedupe strong { display: block; font: 600 40px/1 Fraunces, Georgia, serif; color: #e8a33d; margin-bottom: 10px; letter-spacing: -.02em; }
+
   .split { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
   .principles { border-top: 1px solid var(--line); }
   .principle { padding: 24px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 36px 1fr; gap: 14px; }
@@ -175,6 +189,9 @@
     .flow { grid-template-columns: 1fr; }
     .arrow { justify-self: center; transform: rotate(90deg); }
     .steps { grid-template-columns: 1fr 1fr; }
+    .memory { grid-template-columns: 1fr; }
+    .dedupe { grid-template-columns: 1fr; }
+    .dedupe > div + div { border-left: 0; border-top: 1px solid #3a3630; }
     .split, .demo { grid-template-columns: 1fr; }
     .report-card { position: static; max-width: 480px; }
     .pipeline { grid-template-columns: 1fr 1fr; }
@@ -208,6 +225,7 @@
     </a>
     <div class="nav-links">
       <a href="#how">How it works</a>
+      <a href="#memory">Song memory</a>
       <a href="#engineering">Engineering</a>
       <a href="#privacy">Privacy</a>
       <a class="btn btn-primary" href="https://github.com/PrettyRoxy/whatsapp-song-presentations">GitHub</a>
@@ -220,7 +238,7 @@
     <div class="wrap">
       <span class="eyebrow"><span class="dot"></span>In production · running 24/7 on Azure</span>
       <h1>From a WhatsApp message to <em>Sunday's slides</em>, automatically.</h1>
-      <p class="lede">songslides watches a church choir's WhatsApp group. When someone posts the song list, it builds a Google Slides deck with one song per slide, fills in missing verses from the church's lyric library, and files it in a dated Drive folder with a report saying what to double-check.</p>
+      <p class="lede">songslides watches a church choir's WhatsApp group. When someone posts the song list, it builds a Google Slides deck with one song per slide, fills in missing verses from a song library that grows every week, and files it in a dated Drive folder with a report saying what to double-check.</p>
       <div class="cta">
         <a class="btn btn-primary" href="https://github.com/PrettyRoxy/whatsapp-song-presentations">
           <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
@@ -248,7 +266,7 @@ O come, all ye faithful, joyful and triumphant…
       <div class="stats">
         <div class="stat"><strong>Minutes</strong><span>from post to finished deck, with no one at a computer</span></div>
         <div class="stat"><strong>0</strong><span>invented lyrics: every line is checked against a source</span></div>
-        <div class="stat"><strong>131</strong><span>automated tests, run in CI on every push</span></div>
+        <div class="stat"><strong>151</strong><span>automated tests, run in CI on every push</span></div>
         <div class="stat"><strong>$0</strong><span>hosting, on an Azure for Students VM</span></div>
       </div>
     </div>
@@ -262,8 +280,41 @@ O come, all ye faithful, joyful and triumphant…
       <div class="steps">
         <div class="step"><h3>Listen</h3><p>A receive-only WhatsApp client watches one group and queues any message that contains “song list” or “praise and worship”.</p></div>
         <div class="step"><h3>Understand</h3><p>Gemini marks where each song starts and ends. Python then checks every line against the original message and falls back to rules if anything was changed.</p></div>
-        <div class="step"><h3>Complete</h3><p>Songs posted by title or first line are filled in from the church's PowerPoint and ProPresenter library, but only when exactly one song matches.</p></div>
+        <div class="step"><h3>Complete</h3><p>Songs posted by title or a few lines are completed from its own song memory, the church's slide library or an online lyrics database, but only when exactly one song matches.</p></div>
         <div class="step"><h3>Publish</h3><p>Each song goes on one slide with the font sized to fit, saved to a dated Drive folder, read back to confirm, and paired with a plain-language report.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="memory">
+    <div class="wrap">
+      <p class="kicker">Song memory</p>
+      <h2>A song library that grows every Sunday.</h2>
+      <p class="section-lede">Every verified song is saved to a single memory file in Google Drive. The next time someone posts only a title or a couple of lines, songslides recognises it and puts the full lyrics on the slide.</p>
+      <div class="memory">
+        <div class="mcard">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></div>
+          <h3>Remembers</h3>
+          <p>After each successful publish, songs that pass the source checks are stored with their titles, alternate names and where the lyrics came from. A local mirror holds writes if Drive is unreachable.</p>
+        </div>
+        <div class="mcard">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div>
+          <h3>Recognises</h3>
+          <p>A title or a distinctive line is enough to find the song. Memory is checked first, then the church's slide library, and the full lyrics are used only when exactly one song matches.</p>
+        </div>
+        <div class="mcard">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></div>
+          <h3>Learns</h3>
+          <p>When a volunteer fixes lyrics in Google Slides, the next run picks up the correction. A <code>[song complete]</code> note in the speaker notes teaches it a full song without touching the projected text.</p>
+        </div>
+      </div>
+      <div class="dedupe">
+        <div>
+          <h3>One song, one record</h3>
+          <p>Duplicates are caught by normalised text matching, a 94% similarity check and source tracking. If a title points to conflicting lyrics, the existing record is kept and the conflict is flagged. The worker refuses to overwrite a memory file that changed since it was read.</p>
+        </div>
+        <div><strong>100%</strong><p>recall across five test songs posted as titles or partial lyrics</p></div>
+        <div><strong>0</strong><p>duplicates after reprocessing nine historical presentations</p></div>
       </div>
     </div>
   </section>
@@ -314,11 +365,11 @@ O come, all ye faithful, joyful and triumphant…
           <div class="node"><small>Intake</small><b>WhatsApp listener</b><span>Node 22, whatsapp-web.js, headless Chromium</span></div>
           <div class="node"><small>Queue</small><b>SQLite inbox</b><span>De-duplicated, crash-safe handoff</span></div>
           <div class="node"><small>Parse</small><b>Gemini + checks</b><span>Segmentation, source validation, merging</span></div>
-          <div class="node"><small>Enrich</small><b>Lyric library</b><span>.pptx / .pro import, unique matching</span></div>
+          <div class="node"><small>Enrich</small><b>Song memory</b><span>Drive-backed memory, .pptx / .pro library, LRCLIB</span></div>
           <div class="node"><small>Publish</small><b>Slides + Drive</b><span>Font fitting, read-back, PDF report</span></div>
         </div>
         <div class="stack">
-          <span>Python 3.13</span><span>Node.js 22</span><span>Google Gemini</span><span>Slides API</span><span>Drive API</span><span>SQLite</span><span>Docker</span><span>Azure</span><span>GitHub Actions</span><span>ReportLab</span>
+          <span>Python 3.13</span><span>Node.js 22</span><span>Google Gemini</span><span>Slides API</span><span>Drive API</span><span>LRCLIB</span><span>SQLite</span><span>Docker</span><span>Azure</span><span>GitHub Actions</span><span>ReportLab</span>
         </div>
       </div>
     </div>
